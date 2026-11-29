@@ -72,7 +72,7 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
   chinese: {
     id: 'chinese', name: '中餐厅', tagline: '用熟悉的经典中餐招待每一位客人', ingredients: { ...chineseIngredients, tomato: INGREDIENTS.tomato }, recipes: chineseRecipes,
     stationTypes: chineseStationTypes, cookwareTypes: chineseCookware, initialCookwareIds: ['wok-pan', 'boiling-pot'], emptyStationVisualAsset: new URL('./assets/empty-pan.svg', import.meta.url).href,
-    initialInventory: { rice: 3, pork: 2, chicken: 2, egg: 3, tofu: 2, scallion: 3, peanut: 2, cabbage: 2, noodles: 2, tomato: 2 }, ...sharedRules,
+    initialInventory: { rice: 3, pork: 2, chicken: 2, egg: 3, tofu: 2, scallion: 3, peanut: 2, cabbage: 2, noodles: 2, tomato: 2 }, ...sharedRules, gameDuration: 8 * 60,
   },
 };
 
