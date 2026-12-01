@@ -5,7 +5,7 @@ import './kitchen.css';
 import { 
   ShoppingCart, Flame, Clock, DollarSign, Package, ChefHat,
   RotateCcw, AlertCircle, Heart, TrendingUp, TrendingDown, 
-  Truck, Star, Volume2, VolumeX, XCircle, Trash2, Skull, Trophy, User, ArrowDownWideNarrow, Check, Utensils
+  Truck, Star, Music, Volume2, VolumeX, XCircle, Trash2, Skull, Trophy, User, ArrowDownWideNarrow, Check, Utensils
 } from 'lucide-react';
 import { getRecipeProfit } from './constants';
 import { IngredientId, GameState, Recipe, Order, Stove, PendingDelivery, CustomerType } from './types';
@@ -13,6 +13,7 @@ import { createInitialCookwareInventory, createInitialInventory, RESTAURANTS, Re
 
 const westernDishImage = new URL('./assets/western-dish-2d.png', import.meta.url).href;
 const chineseDishImage = new URL('./assets/chinese-dish-2d.png', import.meta.url).href;
+const chineseRestaurantBgm = new URL('./assets/chinese-restaurant-bgm.wav', import.meta.url).href;
 
 // 排行榜相关函数
 interface LeaderboardEntry {
@@ -129,6 +130,7 @@ const App: React.FC = () => {
 
   const [notification, setNotification] = useState<{msg: string, type: 'success' | 'error' | 'neutral'} | null>(null);
   const [isMuted, setIsMuted] = useState(false);
+  const [isBgmMuted, setIsBgmMuted] = useState(false);
   const [ingredientHint, setIngredientHint] = useState<{ ids: IngredientId[]; sequence: number }>({ ids: [], sequence: 0 });
   const timerRef = useRef<number | null>(null);
 
@@ -147,7 +149,7 @@ const App: React.FC = () => {
   const sfxClick = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    bgmRef.current = new Audio('https://assets.mixkit.co/music/preview/mixkit-serene-view-443.mp3');
+    bgmRef.current = new Audio(chineseRestaurantBgm);
     bgmRef.current.loop = true;
     bgmRef.current.volume = 0.2;
 
@@ -168,8 +170,15 @@ const App: React.FC = () => {
   }, []);
 
   useEffect(() => {
-    if (bgmRef.current) bgmRef.current.muted = isMuted;
-  }, [isMuted]);
+    const bgm = bgmRef.current;
+    if (!bgm) return;
+    bgm.muted = isBgmMuted;
+    if (restaurantId === 'chinese' && state.gameStatus === 'playing' && !isBgmMuted) {
+      bgm.play().catch(() => {});
+    } else {
+      bgm.pause();
+    }
+  }, [restaurantId, state.gameStatus, isBgmMuted]);
 
   // 游戏结束后，将仓库食材按半价折现，并短暂展示清仓动画。
   useEffect(() => {
@@ -284,7 +293,14 @@ const App: React.FC = () => {
     setSelloutAmount(null);
     setSelloutReady(false);
     playSfx(sfxClick.current);
-    bgmRef.current?.play().catch(() => {});
+    const bgm = bgmRef.current;
+    if (forRestaurantId === 'chinese' && !isBgmMuted && bgm) {
+      bgm.currentTime = 0;
+      bgm.play().catch(() => {});
+    } else if (bgm) {
+      bgm.pause();
+      bgm.currentTime = 0;
+    }
     setState({
       money: forRestaurant.initialMoney,
       inventory: createInitialInventory(forRestaurant),
@@ -929,7 +945,10 @@ const App: React.FC = () => {
           <button onClick={() => { setTutorialStep(0); if (state.gameStatus === 'playing') setState(prev => ({ ...prev, isPaused: true })); }} className="p-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-600 border border-blue-200 z-[400] relative" title="游戏规则" aria-label="游戏规则" style={{ pointerEvents: 'auto' }}>
             <AlertCircle className="w-4 h-4" />
           </button>
-          <button onClick={() => setIsMuted(!isMuted)} className="p-1.5 rounded-lg bg-stone-50 hover:bg-stone-100 text-stone-500 border border-stone-200 z-[400] relative" style={{ pointerEvents: 'auto' }}>
+          {restaurantId === 'chinese' && <button type="button" onClick={() => setIsBgmMuted(muted => !muted)} className="p-1.5 rounded-lg bg-stone-50 hover:bg-stone-100 text-stone-500 border border-stone-200 z-[400] relative" title={isBgmMuted ? '打开背景音乐' : '关闭背景音乐'} aria-label={isBgmMuted ? '打开背景音乐' : '关闭背景音乐'} style={{ pointerEvents: 'auto' }}>
+            <Music className={`w-4 h-4 ${isBgmMuted ? 'opacity-50' : ''}`} />
+          </button>}
+          <button type="button" onClick={() => setIsMuted(!isMuted)} className="p-1.5 rounded-lg bg-stone-50 hover:bg-stone-100 text-stone-500 border border-stone-200 z-[400] relative" title={isMuted ? '打开音效' : '关闭音效'} aria-label={isMuted ? '打开音效' : '关闭音效'} style={{ pointerEvents: 'auto' }}>
             {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
           </button>
           <button data-tutorial="timer" onClick={togglePause} disabled={state.gameStatus !== 'playing'} className={`flex items-center gap-1.5 px-4 py-1 rounded-full border transition-all ${state.timeLeft < 30 ? 'bg-red-600 text-white animate-pulse border-white' : 'bg-stone-800 text-white border-stone-700'} ${state.gameStatus !== 'playing' ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer hover:opacity-90'} z-[400] relative`} style={{ pointerEvents: 'auto' }}>
