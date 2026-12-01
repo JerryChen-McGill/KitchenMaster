@@ -123,6 +123,8 @@ const App: React.FC = () => {
   const [showNameEntry, setShowNameEntry] = useState(false);
   const [pendingScore, setPendingScore] = useState(0);
   const [pendingPopularity, setPendingPopularity] = useState(0);
+  const [selloutAmount, setSelloutAmount] = useState<number | null>(null);
+  const selloutProcessedRef = useRef(false);
 
   const [notification, setNotification] = useState<{msg: string, type: 'success' | 'error' | 'neutral'} | null>(null);
   const [isMuted, setIsMuted] = useState(false);
@@ -168,23 +170,43 @@ const App: React.FC = () => {
     if (bgmRef.current) bgmRef.current.muted = isMuted;
   }, [isMuted]);
 
-  // 游戏结束后检查排行榜和最高分
+  // 游戏结束后，将仓库食材按半价折现，并短暂展示清仓动画。
   useEffect(() => {
-    if (state.gameStatus === 'ended' && state.money > 0) {
-      // 保存最高分
-      saveHighScore(restaurantId, state.money);
-      
-      // 检查是否进入排行榜
-      if (isLeaderboardQualified(restaurantId, state.money)) {
-        setPendingScore(state.money);
-        setPendingPopularity(state.popularity);
-        setShowNameEntry(true);
+    if (state.gameStatus !== 'ended' || selloutProcessedRef.current) return;
+    selloutProcessedRef.current = true;
+
+    const amount = (Object.keys(ingredients) as IngredientId[]).reduce((total, id) => {
+      const item = ingredients[id];
+      return total + (item ? Math.floor(item.price / 2) * (state.inventory[id] ?? 0) : 0);
+    }, 0);
+    setState(prev => ({
+      ...prev,
+      money: prev.money + amount,
+      inventory: Object.fromEntries(Object.keys(ingredients).map(id => [id, 0])) as GameState['inventory'],
+    }));
+    setSelloutAmount(amount);
+  }, [state.gameStatus]);
+
+  // 清仓提示结束后，再检查排行榜并进入原有的结算流程。
+  useEffect(() => {
+    if (state.gameStatus !== 'ended' || selloutAmount === null) return;
+    const timeout = window.setTimeout(() => {
+      setSelloutAmount(null);
+      if (state.money > 0) {
+        saveHighScore(restaurantId, state.money);
+        if (isLeaderboardQualified(restaurantId, state.money)) {
+          setPendingScore(state.money);
+          setPendingPopularity(state.popularity);
+          setShowNameEntry(true);
+        } else {
+          setShowHomepage(true);
+        }
       } else {
-        // 不进入排行榜则返回首页
         setShowHomepage(true);
       }
-    }
-  }, [state.gameStatus]);
+    }, 2600);
+    return () => window.clearTimeout(timeout);
+  }, [state.gameStatus, selloutAmount, state.money, restaurantId]);
 
   const playSfx = (audio: HTMLAudioElement | null) => {
     if (isMuted || !audio) return;
@@ -252,6 +274,8 @@ const App: React.FC = () => {
     const forRestaurant = RESTAURANTS[forRestaurantId];
     const shouldShowTutorial = localStorage.getItem(tutorialSeenKey) !== '1';
     setIngredientHint(hint => ({ ...hint, ids: [] }));
+    selloutProcessedRef.current = false;
+    setSelloutAmount(null);
     playSfx(sfxClick.current);
     bgmRef.current?.play().catch(() => {});
     setState({
@@ -677,6 +701,21 @@ const App: React.FC = () => {
   }, [state.gameStatus, state.isPaused]);
 
   const formatTime = (s: number) => `${Math.floor(s / 60)}:${(s % 60).toString().padStart(2, '0')}`;
+
+  if (state.gameStatus === 'ended' && selloutAmount !== null) {
+    return (
+      <div className="sellout-overlay" role="status" aria-live="polite">
+        <div className="sellout-card">
+          <div className="sellout-warehouse" aria-hidden="true"><Package /><span><DollarSign /></span></div>
+          <p className="sellout-eyebrow">本局经营结束</p>
+          <h1>仓库清仓</h1>
+          <p className="sellout-description">剩余食材按半价折现</p>
+          <div className="sellout-total">+${selloutAmount.toFixed(1)}</div>
+          <div className="sellout-progress"><span /></div>
+        </div>
+      </div>
+    );
+  }
 
   // 主页UI
   if (showHomepage) {
