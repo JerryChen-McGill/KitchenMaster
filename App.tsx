@@ -44,11 +44,11 @@ const isLeaderboardQualified = (restaurantId: RestaurantId, score: number): bool
 
 const tutorialSeenKey = 'kitchenMaster_tutorial_seen';
 const tutorialSteps = [
-  { target: '[data-tutorial="orders"]', title: '先看顾客订单', text: '每张订单都有指定菜品和倒计时。优先处理快到时间的订单。' },
+  { target: '[data-tutorial="orders"]', title: '先看顾客订单', text: '每张订单都有指定菜品和倒计时。人气越低，同时出现的订单越少；优先处理快到时间的订单。' },
   { target: '[data-tutorial="supplies"]', title: '缺料就去进货', text: '左边可以购买食材，等配送到货后会放进右侧仓库。' },
   { target: '[data-tutorial="recipes"]', title: '选择菜谱开始做菜', text: '查看菜谱需要的食材和时间，再点击烹饪。食材会从仓库扣除。' },
   { target: '[data-tutorial="stoves"]', title: '灶台负责烹饪', text: '菜做好后，上方对应订单会出现上菜按钮。完成订单才能赚钱。' },
-  { target: '[data-tutorial="stats"]', title: '留意资金和人气', text: '订单超时会损失人气；人气或余额归零都会结束游戏。' },
+  { target: '[data-tutorial="stats"]', title: '目标是增加饭店资金', text: '在倒计时结束前尽量赚取更多资金。人气会影响同时出现的订单数，资金不足时暂时无法进货，但都不会提前结束游戏。' },
   { target: '[data-tutorial="timer"]', title: '倒计时也能暂停', text: '点击右上角时间可以暂停或继续。随时点右上角问号，可以重看这份指引。' },
 ];
 
@@ -558,7 +558,7 @@ const App: React.FC = () => {
     // 如果未暂停，启动定时器
     timerRef.current = window.setInterval(() => {
       setState(prev => {
-        if (prev.timeLeft <= 0 || prev.popularity <= 0) { 
+        if (prev.timeLeft <= 0) {
           clearInterval(timerRef.current!); 
           bgmRef.current?.pause();
           return { ...prev, gameStatus: 'ended', timeLeft: Math.max(0, prev.timeLeft) }; 
