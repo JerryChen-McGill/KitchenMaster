@@ -136,6 +136,7 @@ const App: React.FC = () => {
   }, [ingredientHint]);
   
   const bgmRef = useRef<HTMLAudioElement | null>(null);
+  const cookwareAudioContextRef = useRef<AudioContext | null>(null);
   const sfxBuy = useRef<HTMLAudioElement | null>(null);
   const sfxCook = useRef<HTMLAudioElement | null>(null);
   const sfxSuccess = useRef<HTMLAudioElement | null>(null);
@@ -191,9 +192,36 @@ const App: React.FC = () => {
     audio.play().catch(() => {}); 
   };
 
-  const notify = (msg: string, type: 'success' | 'error' | 'neutral' = 'neutral') => {
+  const playCookwareSfx = () => {
+    if (isMuted) return;
+    const AudioContextClass = window.AudioContext;
+    if (!AudioContextClass) return;
+    const context = cookwareAudioContextRef.current ?? (cookwareAudioContextRef.current = new AudioContextClass());
+    if (context.state === 'suspended') void context.resume().catch(() => {});
+
+    // A short, ringing metal clink for buying, placing, and removing cookware.
+    const now = context.currentTime;
+    const master = context.createGain();
+    master.gain.setValueAtTime(0.18, now);
+    master.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+    master.connect(context.destination);
+    [210, 740, 1180, 1760].forEach((frequency, index) => {
+      const oscillator = context.createOscillator();
+      const partial = context.createGain();
+      oscillator.type = index === 0 ? 'triangle' : 'sine';
+      oscillator.frequency.setValueAtTime(frequency, now);
+      partial.gain.setValueAtTime(index === 0 ? 0.45 : 0.2, now);
+      partial.gain.exponentialRampToValueAtTime(0.001, now + (index === 0 ? 0.12 : 0.48));
+      oscillator.connect(partial);
+      partial.connect(master);
+      oscillator.start(now);
+      oscillator.stop(now + 0.5);
+    });
+  };
+
+  const notify = (msg: string, type: 'success' | 'error' | 'neutral' = 'neutral', playNotificationSound = true) => {
     setNotification({ msg, type });
-    if (type === 'success') playSfx(sfxSuccess.current);
+    if (type === 'success' && playNotificationSound) playSfx(sfxSuccess.current);
     if (type === 'error') playSfx(sfxFail.current);
     setTimeout(() => setNotification(null), 2000);
   };
@@ -457,12 +485,13 @@ const App: React.FC = () => {
     const cookware = restaurant.cookwareTypes.find(item => item.id === cookwareId);
     if (!cookware) return false;
     if (state.money < cookware.price) { notify("资金不足，无法购买锅具!", 'error'); return false; }
+    playCookwareSfx();
     setState(prev => ({
       ...prev,
       money: prev.money - cookware.price,
       cookwareInventory: { ...prev.cookwareInventory, [cookwareId]: (prev.cookwareInventory[cookwareId] ?? 0) + 1 },
     }));
-    notify(`已购买${cookware.name}，可放到空灶台上`, 'success');
+    notify(`已购买${cookware.name}，可放到空灶台上`, 'success', false);
     return true;
   };
 
@@ -478,12 +507,13 @@ const App: React.FC = () => {
     const cookware = restaurant.cookwareTypes.find(item => item.id === cookwareId);
     if (!stove?.isInstalled || stove.isCooking || stove.isDone || stove.cookwareId || !cookware) return;
     if ((state.cookwareInventory[cookwareId] ?? 0) < 1) return;
+    playCookwareSfx();
     setState(prev => ({
       ...prev,
       cookwareInventory: { ...prev.cookwareInventory, [cookwareId]: prev.cookwareInventory[cookwareId] - 1 },
       stoves: prev.stoves.map(item => item.id === stoveId ? { ...item, cookwareId } : item),
     }));
-    notify(`已将${cookware.name}放到灶台上`, 'success');
+    notify(`已将${cookware.name}放到灶台上`, 'success', false);
   };
 
   const removeCookware = (stoveId: number) => {
@@ -492,12 +522,13 @@ const App: React.FC = () => {
     if (!stove?.cookwareId || stove.isCooking || stove.isDone) return;
     const cookwareId = stove.cookwareId;
     const cookware = restaurant.cookwareTypes.find(item => item.id === cookwareId);
+    playCookwareSfx();
     setState(prev => ({
       ...prev,
       cookwareInventory: { ...prev.cookwareInventory, [cookwareId]: (prev.cookwareInventory[cookwareId] ?? 0) + 1 },
       stoves: prev.stoves.map(item => item.id === stoveId ? { ...item, cookwareId: null } : item),
     }));
-    notify(cookware ? `已撤下${cookware.name}，可重新放置` : '已撤下锅具', 'neutral');
+    notify(cookware ? `已撤下${cookware.name}，可重新放置` : '已撤下锅具', 'neutral', false);
   };
 
   // 根据人气值计算最大订单数
