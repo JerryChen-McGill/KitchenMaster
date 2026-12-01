@@ -124,6 +124,7 @@ const App: React.FC = () => {
   const [pendingScore, setPendingScore] = useState(0);
   const [pendingPopularity, setPendingPopularity] = useState(0);
   const [selloutAmount, setSelloutAmount] = useState<number | null>(null);
+  const [selloutReady, setSelloutReady] = useState(false);
   const selloutProcessedRef = useRef(false);
 
   const [notification, setNotification] = useState<{msg: string, type: 'success' | 'error' | 'neutral'} | null>(null);
@@ -187,26 +188,31 @@ const App: React.FC = () => {
     setSelloutAmount(amount);
   }, [state.gameStatus]);
 
-  // 清仓提示结束后，再检查排行榜并进入原有的结算流程。
+  // 清仓动画播放约 2.6 秒后显示确认按钮，等待玩家继续。
   useEffect(() => {
     if (state.gameStatus !== 'ended' || selloutAmount === null) return;
     const timeout = window.setTimeout(() => {
-      setSelloutAmount(null);
-      if (state.money > 0) {
-        saveHighScore(restaurantId, state.money);
-        if (isLeaderboardQualified(restaurantId, state.money)) {
-          setPendingScore(state.money);
-          setPendingPopularity(state.popularity);
-          setShowNameEntry(true);
-        } else {
-          setShowHomepage(true);
-        }
+      setSelloutReady(true);
+    }, 2600);
+    return () => window.clearTimeout(timeout);
+  }, [state.gameStatus, selloutAmount]);
+
+  const confirmSellout = () => {
+    setSelloutAmount(null);
+    setSelloutReady(false);
+    if (state.money > 0) {
+      saveHighScore(restaurantId, state.money);
+      if (isLeaderboardQualified(restaurantId, state.money)) {
+        setPendingScore(state.money);
+        setPendingPopularity(state.popularity);
+        setShowNameEntry(true);
       } else {
         setShowHomepage(true);
       }
-    }, 2600);
-    return () => window.clearTimeout(timeout);
-  }, [state.gameStatus, selloutAmount, state.money, restaurantId]);
+    } else {
+      setShowHomepage(true);
+    }
+  };
 
   const playSfx = (audio: HTMLAudioElement | null) => {
     if (isMuted || !audio) return;
@@ -276,6 +282,7 @@ const App: React.FC = () => {
     setIngredientHint(hint => ({ ...hint, ids: [] }));
     selloutProcessedRef.current = false;
     setSelloutAmount(null);
+    setSelloutReady(false);
     playSfx(sfxClick.current);
     bgmRef.current?.play().catch(() => {});
     setState({
@@ -712,6 +719,7 @@ const App: React.FC = () => {
           <p className="sellout-description">剩余食材按半价折现</p>
           <div className="sellout-total">+${selloutAmount.toFixed(1)}</div>
           <div className="sellout-progress"><span /></div>
+          {selloutReady && <button type="button" className="sellout-confirm" onClick={confirmSellout}>确认结算</button>}
         </div>
       </div>
     );
