@@ -141,6 +141,8 @@
 .stove-section > div > div > .opacity-15::before { content: ''; display: block; width: clamp(40px, 5vw, 72px); height: clamp(36px, 4.5vw, 65px); background: url('./assets/empty-pan.svg') center / contain no-repeat; }
 .stove-section > div > div > .opacity-15 svg { display: none; }
 .station-equipped-view, .station-empty-view { display: flex; width: 100%; height: 100%; min-height: 0; flex-direction: column; align-items: center; justify-content: center; gap: 3px; }
+.station-equipped-view { cursor: pointer; }
+.station-equipped-view:focus-visible { outline: 3px solid #288bb3; outline-offset: -3px; border-radius: 8px; }
 .station-cookware-art { position: relative; display: flex; width: 76%; height: 65%; min-height: 0; align-items: center; justify-content: center; cursor: help; }
 .station-cookware-art img { display: block; width: 100%; height: 100%; max-height: 75px; object-fit: contain; filter: drop-shadow(0 3px 2px #49362d40); }
 .station-cookware-art.is-compact { width: 42%; height: 25%; min-height: 20px; }

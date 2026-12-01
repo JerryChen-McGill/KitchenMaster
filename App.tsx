@@ -1088,14 +1088,24 @@ const App: React.FC = () => {
                       </div>
                     ) : cookware ? (
                       <div className="station-equipped-view" draggable={!state.isPaused}
+                        role="group" tabIndex={state.isPaused ? -1 : 0}
+                        aria-label={`${cookware.name}，点击锅具格任意位置撤下`}
+                        onClick={() => removeCookware(stove.id)}
+                        onKeyDown={event => {
+                          if (event.target !== event.currentTarget || state.isPaused) return;
+                          if (event.key === 'Enter' || event.key === ' ') {
+                            event.preventDefault();
+                            removeCookware(stove.id);
+                          }
+                        }}
                         onDragStart={event => {
                           event.dataTransfer.setData('application/x-kitchen-stove-cookware', String(stove.id));
                           event.dataTransfer.effectAllowed = 'move';
                         }}
-                        title={`${cookware.name} · 拖到上方锅具仓库可撤下`}>
+                        title={`${cookware.name} · 点击锅具格任意位置或使用撤下按钮，也可拖到上方锅具仓库撤下`}>
                         <CookwareArtwork cookware={cookware} />
                         <button type="button" className="station-remove-cookware" disabled={state.isPaused}
-                          onClick={() => removeCookware(stove.id)} title={`撤下${cookware.name}`}>
+                          onClick={event => { event.stopPropagation(); removeCookware(stove.id); }} title={`撤下${cookware.name}`}>
                           <RotateCcw aria-hidden="true" /><span>撤下</span>
                         </button>
                       </div>
