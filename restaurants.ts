@@ -27,7 +27,7 @@ const chineseIngredients: Partial<Record<IngredientId, Ingredient>> = {
   pork: { id: 'pork', name: '猪肉', price: 15, icon: '🥩', deliveryTime: 18 },
   chicken: { id: 'chicken', name: '鸡肉', price: 12, icon: '🍗', deliveryTime: 16 },
   egg: { id: 'egg', name: '鸡蛋', price: 4, icon: '🥚', deliveryTime: 8 },
-  tofu: { id: 'tofu', name: '豆腐', price: 6, icon: '⬜', deliveryTime: 10 },
+  tofu: { id: 'tofu', name: '豆腐', price: 6, icon: '⬜', image: new URL('./assets/tofu.svg', import.meta.url).href, deliveryTime: 10 },
   scallion: { id: 'scallion', name: '葱', price: 2, icon: '🌿', image: new URL('./assets/scallion.svg', import.meta.url).href, deliveryTime: 6 },
   peanut: { id: 'peanut', name: '花生', price: 3, icon: '🥜', deliveryTime: 7 },
   cabbage: { id: 'cabbage', name: '白菜', price: 4, icon: '🥬', deliveryTime: 9 },
