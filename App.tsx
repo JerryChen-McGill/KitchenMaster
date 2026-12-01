@@ -14,6 +14,7 @@ import { createInitialCookwareInventory, createInitialInventory, RESTAURANTS, Re
 const westernDishImage = new URL('./assets/western-dish-2d.png', import.meta.url).href;
 const chineseDishImage = new URL('./assets/chinese-dish-2d.png', import.meta.url).href;
 const chineseRestaurantBgm = new URL('./assets/chinese-restaurant-bgm.wav', import.meta.url).href;
+const GAME_AUDIO_VOLUME = 0.5;
 
 // 排行榜相关函数
 interface LeaderboardEntry {
@@ -151,18 +152,21 @@ const App: React.FC = () => {
   useEffect(() => {
     bgmRef.current = new Audio(chineseRestaurantBgm);
     bgmRef.current.loop = true;
-    bgmRef.current.volume = 0.2;
+    bgmRef.current.volume = GAME_AUDIO_VOLUME;
 
     const workSoundUrl = 'https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3';
     sfxBuy.current = new Audio(workSoundUrl);
+    sfxBuy.current.volume = GAME_AUDIO_VOLUME;
     sfxCook.current = new Audio(workSoundUrl);
+    sfxCook.current.volume = GAME_AUDIO_VOLUME;
     sfxClick.current = new Audio(workSoundUrl);
+    sfxClick.current.volume = GAME_AUDIO_VOLUME;
     
     sfxSuccess.current = new Audio('https://assets.mixkit.co/active_storage/sfx/951/951-preview.mp3');
-    sfxSuccess.current.volume = 0.5;
+    sfxSuccess.current.volume = GAME_AUDIO_VOLUME;
     
     sfxFail.current = new Audio('https://assets.mixkit.co/active_storage/sfx/2569/2569-preview.mp3');
-    sfxFail.current.volume = 0.7;
+    sfxFail.current.volume = GAME_AUDIO_VOLUME;
 
     return () => {
       bgmRef.current?.pause();
@@ -239,7 +243,7 @@ const App: React.FC = () => {
     // A short, ringing metal clink for buying, placing, and removing cookware.
     const now = context.currentTime;
     const master = context.createGain();
-    master.gain.setValueAtTime(0.18, now);
+    master.gain.setValueAtTime(GAME_AUDIO_VOLUME, now);
     master.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
     master.connect(context.destination);
     [210, 740, 1180, 1760].forEach((frequency, index) => {
