@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChefHat, Clock, Plus } from 'lucide-react';
 import { CookwareType, Ingredient, IngredientId, PendingDelivery, Recipe } from './types';
+import { Language, tr } from './i18n';
 
 // Presentation only: both cooking entry points share the same four color states.
 export const cookingTone = (hasIngredients: boolean, hasOrder: boolean) =>
@@ -27,24 +28,24 @@ export function CookwareArtwork({ cookware, compact = false }: { cookware: Cookw
   </span>;
 }
 
-export function CookButton({ hasIngredients, hasOrder, disabled, onClick, title, label = '烹饪' }: {
+export function CookButton({ hasIngredients, hasOrder, disabled, onClick, title, label, language = 'zh' }: {
   hasIngredients: boolean; hasOrder: boolean; disabled: boolean;
-  onClick: () => void; title?: string; label?: string;
+  onClick: () => void; title?: string; label?: string; language?: Language;
 }) {
   return <button type="button" className={`cook-button cook-${cookingTone(hasIngredients, hasOrder)}`}
     disabled={disabled} onClick={onClick} title={title}>
-    <ChefHat aria-hidden="true" /><span>{label}</span>
+    <ChefHat aria-hidden="true" /><span>{label ?? tr('烹饪', language)}</span>
   </button>;
 }
 
-export function DeliveryClock({ deliveries, duration }: { deliveries: PendingDelivery[]; duration: number }) {
+export function DeliveryClock({ deliveries, duration, language = 'zh' }: { deliveries: PendingDelivery[]; duration: number; language?: Language }) {
   const next = deliveries.reduce<PendingDelivery | undefined>((first, item) =>
     !first || item.timeLeft < first.timeLeft ? item : first, undefined);
   if (!next) return <span className="supply-add" aria-hidden="true"><Plus /></span>;
   const progress = Math.max(0, Math.min(1, (duration - next.timeLeft) / duration));
   const nextProgress = Math.min(1, progress + 1 / duration);
   return <span className="delivery-clock" role="img"
-    aria-label={`配送中 ${deliveries.length} 件，下一件 ${next.timeLeft} 秒后到货`}>
+    aria-label={language === 'en' ? `${deliveries.length} deliveries, next arrives in ${next.timeLeft} seconds` : `配送中 ${deliveries.length} 件，下一件 ${next.timeLeft} 秒后到货`}>
     <svg key={`${next.id}-${next.timeLeft}`} viewBox="0 0 40 40" aria-hidden="true" style={{
       '--clock-offset-end': 100 - nextProgress * 100,
       '--clock-angle-start': `${progress * 360}deg`,
@@ -60,12 +61,12 @@ export function DeliveryClock({ deliveries, duration }: { deliveries: PendingDel
   </span>;
 }
 
-export function StockShelf({ ingredient, count, disabled, onSell }: {
-  ingredient: Ingredient; count: number; disabled: boolean; onSell: () => void;
+export function StockShelf({ ingredient, count, disabled, onSell, language = 'zh' }: {
+  ingredient: Ingredient; count: number; disabled: boolean; onSell: () => void; language?: Language;
 }) {
   return <button type="button" className="stock-shelf"
     onClick={onSell} disabled={disabled || count === 0}
-    aria-label={`${ingredient.name} 库存 ${count}，点击半价卖出一件`} title={`${ingredient.name} ×${count} · 点击半价卖出一件`}>
+    aria-label={language === 'en' ? `${ingredient.name}, stock ${count}. Click to sell one for half price.` : `${ingredient.name} 库存 ${count}，点击半价卖出一件`} title={language === 'en' ? `${ingredient.name} ×${count} · Click to sell one for half price` : `${ingredient.name} ×${count} · 点击半价卖出一件`}>
     <span className="stock-count">×{count}</span>
     <span className="stock-slots" aria-hidden="true">
       {Array.from({ length: 5 }, (_, slot) => {
@@ -78,9 +79,9 @@ export function StockShelf({ ingredient, count, disabled, onSell }: {
   </button>;
 }
 
-export function RecipeCard({ recipe, inventory, ingredientCatalog, hasOrder, paused, stationAvailable, stationName, requiredStationName, onCook, onInspect }: {
+export function RecipeCard({ recipe, inventory, ingredientCatalog, hasOrder, paused, stationAvailable, stationName, requiredStationName, onCook, onInspect, language = 'zh' }: {
   recipe: Recipe; inventory: Record<IngredientId, number>; ingredientCatalog: Partial<Record<IngredientId, Ingredient>>; hasOrder: boolean; paused: boolean;
-  stationAvailable: boolean; stationName?: string; requiredStationName?: string; onCook: () => void; onInspect: () => void;
+  stationAvailable: boolean; stationName?: string; requiredStationName?: string; onCook: () => void; onInspect: () => void; language?: Language;
 }) {
   const [flipped, setFlipped] = useState(false);
   const enough = Object.entries(recipe.ingredients).every(([id, count]) => inventory[id as IngredientId] >= (count || 0));
@@ -89,8 +90,8 @@ export function RecipeCard({ recipe, inventory, ingredientCatalog, hasOrder, pau
       setFlipped(value => !value);
       onInspect();
     }}
-      aria-label={`${recipe.name}：${flipped ? '返回正面' : '查看食材和烹饪时间'}`} aria-pressed={flipped}
-      title="点击翻面" disabled={paused}>
+      aria-label={language === 'en' ? `${recipe.name}: ${flipped ? 'Show front' : 'View ingredients and cooking time'}` : `${recipe.name}：${flipped ? '返回正面' : '查看食材和烹饪时间'}`} aria-pressed={flipped}
+      title={tr('点击翻面', language)} disabled={paused}>
       <span className="recipe-turn">
         <span className="recipe-face recipe-front" aria-hidden={flipped}>
           <span className="dish-picture"><DishArtwork icon={recipe.icon} image={recipe.image} /></span>
@@ -108,12 +109,12 @@ export function RecipeCard({ recipe, inventory, ingredientCatalog, hasOrder, pau
               <small>×{count}</small>
             </span>)}
           </span>
-          <span className="recipe-time"><Clock aria-hidden="true" />{recipe.cookingTime}秒</span>
-          {requiredStationName && <span className="recipe-station">设备：{requiredStationName}</span>}
+          <span className="recipe-time"><Clock aria-hidden="true" />{recipe.cookingTime}{language === 'en' ? 's' : '秒'}</span>
+          {requiredStationName && <span className="recipe-station">{language === 'en' ? 'Equipment: ' : '设备：'}{requiredStationName}</span>}
         </span>
       </span>
     </button>
-    <CookButton hasIngredients={enough} hasOrder={hasOrder} disabled={paused || !stationAvailable}
-      onClick={onCook} title={paused ? '游戏已暂停' : !enough ? '食材不足，点击查看缺少的食材' : !stationAvailable ? `没有可用的${stationName ?? '灶台'}` : hasOrder ? '有订单需要这道菜' : '开始烹饪'} />
+    <CookButton hasIngredients={enough} hasOrder={hasOrder} disabled={paused || !stationAvailable} language={language}
+      onClick={onCook} title={paused ? tr('游戏已暂停', language) : !enough ? tr('食材不足，点击查看缺少的食材', language) : !stationAvailable ? `${tr('没有可用的', language)}${stationName ?? tr('灶台', language)}` : hasOrder ? tr('有订单需要这道菜', language) : tr('开始烹饪', language)} />
   </article>;
 }

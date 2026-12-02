@@ -289,6 +289,12 @@
 .restaurant-home::before { top: -220px; left: -120px; }
 .restaurant-home::after { right: -170px; bottom: -230px; }
 .restaurant-home-inner { position: relative; z-index: 1; width: 100%; max-width: 1120px; }
+.language-switcher { display: inline-flex; align-items: center; border: 1px solid #d7b98f; border-radius: 999px; background: linear-gradient(#fffdf7, #f7ead7); box-shadow: 0 2px 0 #dfc39d, inset 0 1px #fff; }
+.language-switcher select { min-width: 92px; padding: 7px 28px 7px 13px; border: 0; border-radius: inherit; outline: 0; color: #68472e; background: transparent; font-size: 13px; font-weight: 900; cursor: pointer; }
+.language-switcher:focus-within { outline: 3px solid #3689a3; outline-offset: 2px; }
+.home-language-switcher { position: absolute; top: 0; right: 0; z-index: 3; }
+.game-language-switcher { flex: none; }
+.game-language-switcher select { min-width: 78px; padding: 5px 22px 5px 9px; font-size: 12px; }
 .restaurant-home-heading { margin: 0 auto 34px; }
 .home-brand-mark { display: grid; width: 62px; height: 55px; place-items: center; margin: 0 auto 0; color: #542b18; background: none; }
 .home-brand-mark svg { width: 54px; height: 54px; stroke-width: 2.4; }
@@ -316,6 +322,9 @@
 .restaurant-ranking:hover { filter: brightness(1.06); }
 .restaurant-ranking svg { width: 14px; height: 14px; color: #bd8a2e; }
 @media (max-width: 700px) {
+  .home-language-switcher { top: -5px; right: 0; }
+  .home-language-switcher select { min-width: 78px; padding: 6px 22px 6px 9px; }
+  .game-language-switcher select { min-width: 70px; padding-inline: 7px 20px; }
   .restaurant-home { align-items: flex-start; padding: 20px 16px 28px; }
   .restaurant-home-inner { max-width: 470px; margin: auto; }
   .restaurant-home-heading { margin-bottom: 21px; }
