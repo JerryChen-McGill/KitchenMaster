@@ -8,7 +8,7 @@ export const INITIAL_STOVES = 2; // 初始可用灶台数
 export const STOVE_INSTALL_COST = 100; // 安装一个新灶台的费用
 export const STOVE_INSTALL_TIME = 40; // 安装一个新灶台需要的时间（秒）
 
-export const INGREDIENTS: Record<IngredientId, Ingredient> = {
+export const INGREDIENTS: Partial<Record<IngredientId, Ingredient>> = {
   tomato: { id: 'tomato', name: '番茄', price: 6, icon: '🍅', deliveryTime: 12 },
   lettuce: { id: 'lettuce', name: '生菜', price: 4, icon: '🥬', deliveryTime: 8 },
   onion: { id: 'onion', name: '洋葱', price: 3, icon: '🧅', deliveryTime: 6 },

@@ -14,6 +14,7 @@ export interface Ingredient {
 export interface Recipe {
   id: string;
   name: string;
+  image?: string;
   ingredients: Partial<Record<IngredientId, number>>;
   cookingTime: number;
   salePrice: number;
