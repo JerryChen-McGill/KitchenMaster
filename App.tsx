@@ -1298,7 +1298,7 @@ const App: React.FC = () => {
 
       {notification && (
         <div className={`fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 px-6 py-4 rounded-3xl shadow-xl flex flex-col items-center gap-2 animate-in zoom-in fade-in duration-300 z-[200] border-4 backdrop-blur-md ${notification.type === 'success' ? 'bg-green-600/90 border-green-200 text-white' : notification.type === 'error' ? 'bg-red-700/90 border-red-300 text-white' : 'bg-stone-900/90 border-stone-600 text-white'}`}>
-          <span className="font-black text-lg text-center leading-tight tracking-tight drop-shadow">{notification.msg}</span>
+          <span className="font-black text-lg text-center leading-tight tracking-tight drop-shadow">{tr(notification.msg, language)}</span>
         </div>
       )}
 
@@ -1343,7 +1343,7 @@ const App: React.FC = () => {
             <h2 id="tutorial-title">{step.title}</h2><p>{step.text}</p>
             <div className="tutorial-actions">
               <button type="button" className="tutorial-skip" onClick={closeTutorial}>{tr("关闭指引", language)}</button>
-              <button type="button" className="tutorial-next" onClick={() => tutorialStep === tutorialSteps.length - 1 ? closeTutorial() : setTutorialStep(tutorialStep + 1)}>{tutorialStep === tutorialSteps.length - 1 ? '完成' : '下一步'}</button>
+              <button type="button" className="tutorial-next" onClick={() => tutorialStep === tutorialSteps.length - 1 ? closeTutorial() : setTutorialStep(tutorialStep + 1)}>{tr(tutorialStep === tutorialSteps.length - 1 ? '完成' : '下一步', language)}</button>
             </div>
           </section>
         </div>;
