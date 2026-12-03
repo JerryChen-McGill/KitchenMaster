@@ -42,7 +42,7 @@ const chineseStationTypes: CookingStationType[] = [
 const chineseCookware: CookwareType[] = [
   { id: 'wok-pan', name: '炒锅', price: 45, description: '用于炒制菜品', compatibleStationTypes: ['wok'], visualAsset: new URL('./assets/wok-station.svg', import.meta.url).href, cookingTimeMultiplier: 1 },
   { id: 'boiling-pot', name: '煮锅', price: 30, description: '用于煮制菜品', compatibleStationTypes: ['boiling'], visualAsset: new URL('./assets/boiling-station.svg', import.meta.url).href, cookingTimeMultiplier: 1 },
-  { id: 'pressure-cooker', name: '高压锅', price: 120, description: '可当煮锅使用，煮类菜烹饪时间减半', compatibleStationTypes: ['boiling'], visualAsset: new URL('./assets/pressure-cooker.svg', import.meta.url).href, cookingTimeMultiplier: 0.5 },
+  { id: 'pressure-cooker', name: '高压锅', price: 120, description: '可当煮锅使用，烹饪时间减半；煮制菜品优先分配到空闲高压锅', compatibleStationTypes: ['boiling'], visualAsset: new URL('./assets/pressure-cooker.svg', import.meta.url).href, cookingTimeMultiplier: 0.5 },
 ];
 
 const chineseRecipes: Recipe[] = [
@@ -70,7 +70,7 @@ export const RESTAURANTS: Record<RestaurantId, RestaurantConfig> = {
     initialInventory: { tomato: 2, lettuce: 2, onion: 2, meat: 2, bread: 2, cheese: 2, potato: 2 }, ...sharedRules,
   },
   chinese: {
-    id: 'chinese', name: '中餐厅', tagline: '用熟悉的经典中餐招待每一位客人。灶台上有高压锅时，煮制菜品将优先使用高压锅。', ingredients: { ...chineseIngredients, tomato: INGREDIENTS.tomato }, recipes: chineseRecipes,
+    id: 'chinese', name: '中餐厅', tagline: '用熟悉的经典中餐招待每一位客人', ingredients: { ...chineseIngredients, tomato: INGREDIENTS.tomato }, recipes: chineseRecipes,
     stationTypes: chineseStationTypes, cookwareTypes: chineseCookware, initialCookwareIds: ['wok-pan', 'boiling-pot'], emptyStationVisualAsset: new URL('./assets/empty-pan.svg', import.meta.url).href,
     initialInventory: { rice: 3, pork: 2, chicken: 2, egg: 3, tofu: 2, scallion: 3, peanut: 2, cabbage: 2, noodles: 2, tomato: 2 }, ...sharedRules, gameDuration: 8 * 60,
   },
