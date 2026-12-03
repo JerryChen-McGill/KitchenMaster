@@ -31,11 +31,11 @@
 .supply-buy:hover:not(:disabled) { background: #fff9e6; }
 .supply-buy:disabled .supply-label, .supply-buy:disabled .supply-icon, .supply-buy:disabled .supply-add { opacity: .5; }
 .supply-buy { position: relative; }
-.ingredient-shortage-hint { position: absolute; inset: 0; pointer-events: none; border: 3px solid #e05232; border-radius: inherit; background: #ffb34d30; box-shadow: inset 0 0 0 2px #fff1c9; animation: ingredient-shortage 1s ease-out forwards; }
+.ingredient-shortage-hint, .cookware-shortage-hint { position: absolute; inset: 0; pointer-events: none; border: 3px solid #e05232; box-shadow: inset 0 0 0 2px #fff1c9; animation: ingredient-shortage 1s ease-out forwards; }
+.ingredient-shortage-hint { border-radius: inherit; background: #ffb34d30; }
 @keyframes ingredient-shortage { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
 .station-slots { position: relative; }
-.cookware-shortage-hint { position: absolute; inset: 0; z-index: 20; pointer-events: none; border: 4px solid #e05232; border-radius: 8px; box-shadow: inset 0 0 0 2px #fff1c9; animation: cookware-shortage 1s ease-out forwards; }
-@keyframes cookware-shortage { 0%, 20%, 40% { opacity: 1; } 10%, 30%, 55%, 100% { opacity: 0; } }
+.cookware-shortage-hint { z-index: 20; border-radius: 8px; }
 .supply-icon { font-size: clamp(24px, 3vw, 45px); line-height: 1; }
 .ingredient-artwork { display: inline-block; width: 1em; height: 1em; object-fit: contain; vertical-align: middle; }
 .supply-icon .ingredient-artwork { width: 1em; height: 1em; }
