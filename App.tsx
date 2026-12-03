@@ -1220,8 +1220,8 @@ const App: React.FC = () => {
                   </div>
                 );
               })}
+              {cookwareHintSequence > 0 && <div key={cookwareHintSequence} className="cookware-shortage-hint" aria-hidden="true" />}
             </div>
-            {cookwareHintSequence > 0 && <div key={cookwareHintSequence} className="cookware-shortage-hint" aria-hidden="true" />}
           </section>
         </div>
 
