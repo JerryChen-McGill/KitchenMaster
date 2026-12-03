@@ -137,8 +137,8 @@
 .station-slots { min-height: 0; }
 .stove-label { font-size: clamp(14px, 1.4vw, 19px); line-height: 1.2; text-align: center; }
 .stove-status { font-size: clamp(12px, 1.15vw, 16px); line-height: 1.2; }
-.stove-section > div > div { background: linear-gradient(#eee9df, #b8c1c2); border: 2px solid #827970; padding: 5px; }
-.stove-section > div > div:has(> button), .stove-section > div > div:has(.animate-pulse:first-child) { background: #c59973; border: 2px dashed #e8cfac; }
+.station-slots > div:not(.cookware-shortage-hint) { background: linear-gradient(#eee9df, #b8c1c2); border: 2px solid #827970; padding: 5px; }
+.station-slots > div:not(.cookware-shortage-hint):has(> button), .station-slots > div:not(.cookware-shortage-hint):has(.animate-pulse:first-child) { background: #c59973; border: 2px dashed #e8cfac; }
 .stove-section > div > div > button > span { color: #69472d; }
 .stove-section > div > div > .opacity-15 { opacity: 1; flex-direction: column; font-size: clamp(14px, 1.4vw, 19px); color: #7a6860; }
 .stove-section > div > div > .opacity-15::before { content: ''; display: block; width: clamp(40px, 5vw, 72px); height: clamp(36px, 4.5vw, 65px); background: url('./assets/empty-pan.svg') center / contain no-repeat; }

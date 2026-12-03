@@ -431,16 +431,14 @@ const App: React.FC = () => {
       ? pressureCookerIndex
       : state.stoves.findIndex(stove => stoveCanCookRecipe(stove, recipe));
     if (freeStoveIndex === -1) {
-      const hasRequiredCookware = restaurant.cookwareTypes.length > 0 && state.stoves.some(stove => {
-        if (!stove.isInstalled) return false;
-        const cookware = restaurant.cookwareTypes.find(item => item.id === stove.cookwareId);
-        return Boolean(cookware && (!recipe.requiredStationType || cookware.compatibleStationTypes.includes(recipe.requiredStationType)));
-      });
-      if (restaurant.cookwareTypes.length > 0 && !hasRequiredCookware) {
+      if (orderId !== null && restaurant.cookwareTypes.length > 0) {
         setCookwareHintSequence(sequence => sequence + 1);
       }
       const requiredStation = restaurant.stationTypes.find(type => type.id === recipe.requiredStationType);
-      return notify(requiredStation ? `没有空闲灶台放置可用于${requiredStation.name}菜品的${requiredStation.equipmentLabel}` : "没有可用的灶台!", 'error');
+      const message = requiredStation
+        ? language === 'en' ? `No free ${requiredStation.equipmentLabel} on a stove.` : `灶台上没有空闲${requiredStation.equipmentLabel}`
+        : language === 'en' ? 'No available stove!' : '没有可用灶台！';
+      return notify(message, 'error');
     }
 
     playSfx(sfxCook.current);
