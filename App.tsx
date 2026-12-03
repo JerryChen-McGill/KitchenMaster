@@ -144,6 +144,7 @@ const App: React.FC = () => {
   const [isMuted, setIsMuted] = useState(false);
   const [isBgmMuted, setIsBgmMuted] = useState(false);
   const [ingredientHint, setIngredientHint] = useState<{ ids: IngredientId[]; sequence: number }>({ ids: [], sequence: 0 });
+  const [cookwareHintSequence, setCookwareHintSequence] = useState(0);
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -151,6 +152,12 @@ const App: React.FC = () => {
     const timeout = window.setTimeout(() => setIngredientHint(hint => ({ ...hint, ids: [] })), 1000);
     return () => window.clearTimeout(timeout);
   }, [ingredientHint]);
+
+  useEffect(() => {
+    if (cookwareHintSequence === 0) return;
+    const timeout = window.setTimeout(() => setCookwareHintSequence(0), 1000);
+    return () => window.clearTimeout(timeout);
+  }, [cookwareHintSequence]);
   
   const bgmRef = useRef<HTMLAudioElement | null>(null);
   const cookwareAudioContextRef = useRef<AudioContext | null>(null);
@@ -419,6 +426,14 @@ const App: React.FC = () => {
 
     const freeStoveIndex = state.stoves.findIndex(stove => stoveCanCookRecipe(stove, recipe));
     if (freeStoveIndex === -1) {
+      const hasRequiredCookware = restaurant.cookwareTypes.length > 0 && state.stoves.some(stove => {
+        if (!stove.isInstalled) return false;
+        const cookware = restaurant.cookwareTypes.find(item => item.id === stove.cookwareId);
+        return Boolean(cookware && (!recipe.requiredStationType || cookware.compatibleStationTypes.includes(recipe.requiredStationType)));
+      });
+      if (restaurant.cookwareTypes.length > 0 && !hasRequiredCookware) {
+        setCookwareHintSequence(sequence => sequence + 1);
+      }
       const requiredStation = restaurant.stationTypes.find(type => type.id === recipe.requiredStationType);
       return notify(requiredStation ? `没有空闲灶台放置可用于${requiredStation.name}菜品的${requiredStation.equipmentLabel}` : "没有可用的灶台!", 'error');
     }
@@ -1206,6 +1221,7 @@ const App: React.FC = () => {
                 );
               })}
             </div>
+            {cookwareHintSequence > 0 && <div key={cookwareHintSequence} className="cookware-shortage-hint" aria-hidden="true" />}
           </section>
         </div>
 
@@ -1230,7 +1246,7 @@ const App: React.FC = () => {
                 const canCook = Object.entries(recipe.ingredients).every(([ingId, count]) => state.inventory[ingId as IngredientId] >= (count || 0));
                 const hasFreeStove = hasAvailableStation(recipe);
                 const requiredStationName = restaurant.stationTypes.find(type => type.id === recipe.requiredStationType)?.name;
-                const canAttemptCooking = !state.isPaused && !isCooking && (!canCook || hasFreeStove);
+                const canAttemptCooking = !state.isPaused && !isCooking;
                 // 检查灶台上是否有对应的已做好的菜品
                 const hasReadyDish = state.stoves.some(s => s.isDone && s.dishId === order.dishId);
                 const canServe = hasReadyDish && !state.isPaused;

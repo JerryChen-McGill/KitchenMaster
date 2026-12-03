@@ -114,7 +114,7 @@ export function RecipeCard({ recipe, inventory, ingredientCatalog, hasOrder, pau
         </span>
       </span>
     </button>
-    <CookButton hasIngredients={enough} hasOrder={hasOrder} disabled={paused || !stationAvailable} language={language}
+    <CookButton hasIngredients={enough} hasOrder={hasOrder} disabled={paused} language={language}
       onClick={onCook} title={paused ? tr('游戏已暂停', language) : !enough ? tr('食材不足，点击查看缺少的食材', language) : !stationAvailable ? `${tr('没有可用的', language)}${stationName ?? tr('灶台', language)}` : hasOrder ? tr('有订单需要这道菜', language) : tr('开始烹饪', language)} />
   </article>;
 }
