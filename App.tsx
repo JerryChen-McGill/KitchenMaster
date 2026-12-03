@@ -424,7 +424,12 @@ const App: React.FC = () => {
   const startCooking = (recipe: Recipe, orderId: string | null = null) => {
     if (state.isPaused || highlightMissingIngredients(recipe)) return;
 
-    const freeStoveIndex = state.stoves.findIndex(stove => stoveCanCookRecipe(stove, recipe));
+    const pressureCookerIndex = recipe.requiredStationType === 'boiling'
+      ? state.stoves.findIndex(stove => stove.cookwareId === 'pressure-cooker' && stoveCanCookRecipe(stove, recipe))
+      : -1;
+    const freeStoveIndex = pressureCookerIndex >= 0
+      ? pressureCookerIndex
+      : state.stoves.findIndex(stove => stoveCanCookRecipe(stove, recipe));
     if (freeStoveIndex === -1) {
       const hasRequiredCookware = restaurant.cookwareTypes.length > 0 && state.stoves.some(stove => {
         if (!stove.isInstalled) return false;
@@ -796,6 +801,7 @@ const App: React.FC = () => {
                       <img className="restaurant-food-art" src={isWestern ? westernDishImage : chineseDishImage} alt={tr(isWestern ? '汉堡和薯条卡通插画' : '麻婆豆腐和筷子卡通插画', language)} />
                     </span>
                     <strong className="restaurant-choice-name">{option.name}</strong>
+                    <span className="restaurant-choice-tagline">{option.tagline}</span>
                   </button>
                   <div className="restaurant-choice-footer">
                     <div className="restaurant-record">

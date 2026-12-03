@@ -318,6 +318,7 @@
 .restaurant-food-art { position: relative; z-index: 1; display: block; width: 92%; height: 96%; object-fit: contain; filter: drop-shadow(0 8px 7px #75401c24); }
 .restaurant-choice-name { display: block; margin-top: 2px; color: #542b18; font-size: clamp(28px, 3vw, 42px); font-weight: 1000; letter-spacing: .16em; line-height: 1.25; text-align: center; text-shadow: 0 2px #fff5dd; }
 .restaurant-choice-chinese .restaurant-choice-name { color: #70291f; }
+.restaurant-choice-tagline { display: block; max-width: 36em; margin-top: 4px; color: #704b34; font-size: clamp(12px, 1.15vw, 15px); font-weight: 700; line-height: 1.45; text-align: center; }
 .restaurant-choice-footer { display: flex; min-height: 56px; align-items: center; justify-content: space-between; gap: 8px; margin: 0 16px; padding: 10px 0 7px; border-top: 1px solid #fff9e8a8; }
 .restaurant-record { min-width: 0; color: #704b34; font-size: clamp(11px, 1.15vw, 14px); font-weight: 800; white-space: nowrap; }
 .restaurant-record span { display: block; }
